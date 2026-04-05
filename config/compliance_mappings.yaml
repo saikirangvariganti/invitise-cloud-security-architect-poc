@@ -1,0 +1,134 @@
+frameworks:
+  nist_800_53:
+    name: "NIST 800-53 Rev 5"
+    families:
+      - id: "AC"
+        name: "Access Control"
+        controls:
+          - id: "AC-2"
+            title: "Account Management"
+            description: "Manage system accounts including establishing, activating, modifying, reviewing, disabling, and removing accounts"
+            cloud_services:
+              aws: ["IAM", "Organizations", "SSO"]
+              azure: ["AAD", "RBAC", "PIM"]
+          - id: "AC-3"
+            title: "Access Enforcement"
+            description: "Enforce approved authorizations for logical access to information"
+            cloud_services:
+              aws: ["IAM Policies", "SCPs", "Resource Policies"]
+              azure: ["RBAC", "Conditional Access", "Azure Policy"]
+          - id: "AC-6"
+            title: "Least Privilege"
+            description: "Employ the principle of least privilege"
+            cloud_services:
+              aws: ["IAM Access Analyzer", "SCPs"]
+              azure: ["PIM", "Access Reviews"]
+      - id: "AU"
+        name: "Audit and Accountability"
+        controls:
+          - id: "AU-2"
+            title: "Audit Events"
+            description: "Identify events that require audit logging"
+            cloud_services:
+              aws: ["CloudTrail", "CloudWatch"]
+              azure: ["Activity Log", "Diagnostic Settings"]
+          - id: "AU-6"
+            title: "Audit Review, Analysis, and Reporting"
+            description: "Review and analyze audit records for indications of inappropriate activity"
+            cloud_services:
+              aws: ["CloudTrail Insights", "GuardDuty"]
+              azure: ["Sentinel", "Log Analytics"]
+      - id: "SC"
+        name: "System and Communications Protection"
+        controls:
+          - id: "SC-7"
+            title: "Boundary Protection"
+            description: "Monitor and control communications at system boundaries"
+            cloud_services:
+              aws: ["Security Groups", "NACLs", "WAF", "Shield"]
+              azure: ["NSGs", "Azure Firewall", "WAF", "DDoS Protection"]
+          - id: "SC-8"
+            title: "Transmission Confidentiality and Integrity"
+            description: "Protect the confidentiality and integrity of transmitted information"
+            cloud_services:
+              aws: ["ACM", "CloudFront", "VPN"]
+              azure: ["App Gateway", "Front Door", "VPN Gateway"]
+      - id: "SI"
+        name: "System and Information Integrity"
+        controls:
+          - id: "SI-4"
+            title: "System Monitoring"
+            description: "Monitor the system to detect attacks and unauthorized connections"
+            cloud_services:
+              aws: ["GuardDuty", "Security Hub", "Inspector"]
+              azure: ["Defender for Cloud", "Sentinel", "Monitor"]
+
+  iso_27001:
+    name: "ISO 27001:2022"
+    domains:
+      - id: "A.5"
+        name: "Organisational Controls"
+        controls:
+          - id: "A.5.1"
+            title: "Policies for information security"
+          - id: "A.5.2"
+            title: "Information security roles and responsibilities"
+          - id: "A.5.15"
+            title: "Access control"
+      - id: "A.8"
+        name: "Technological Controls"
+        controls:
+          - id: "A.8.1"
+            title: "User endpoint devices"
+          - id: "A.8.5"
+            title: "Secure authentication"
+          - id: "A.8.9"
+            title: "Configuration management"
+          - id: "A.8.15"
+            title: "Logging"
+          - id: "A.8.20"
+            title: "Networks security"
+          - id: "A.8.25"
+            title: "Secure development life cycle"
+
+  cis_controls:
+    name: "CIS Controls v8"
+    controls:
+      - id: "CIS-1"
+        title: "Inventory and Control of Enterprise Assets"
+      - id: "CIS-2"
+        title: "Inventory and Control of Software Assets"
+      - id: "CIS-3"
+        title: "Data Protection"
+      - id: "CIS-4"
+        title: "Secure Configuration of Enterprise Assets and Software"
+      - id: "CIS-5"
+        title: "Account Management"
+      - id: "CIS-6"
+        title: "Access Control Management"
+      - id: "CIS-8"
+        title: "Audit Log Management"
+      - id: "CIS-12"
+        title: "Network Infrastructure Management"
+      - id: "CIS-13"
+        title: "Network Monitoring and Defense"
+      - id: "CIS-16"
+        title: "Application Software Security"
+
+cross_mappings:
+  - nist: "AC-2"
+    iso27001: "A.5.15"
+    cis: "CIS-5"
+    description: "Account/access management"
+  - nist: "AU-2"
+    iso27001: "A.8.15"
+    cis: "CIS-8"
+    description: "Audit logging"
+  - nist: "SC-7"
+    iso27001: "A.8.20"
+    cis: "CIS-12"
+    description: "Network boundary protection"
+  - nist: "SI-4"
+    iso27001: "A.8.16"
+    cis: "CIS-13"
+    description: "System monitoring"

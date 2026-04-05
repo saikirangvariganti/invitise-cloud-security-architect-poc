@@ -1,0 +1,106 @@
+opa_constraints:
+  - name: "deny-privileged-containers"
+    kind: "K8sPSPPrivilegedContainer"
+    severity: "CRITICAL"
+    enforcement: "deny"
+    description: "Containers must not run in privileged mode"
+    match_kinds: ["Pod", "Deployment", "StatefulSet", "DaemonSet"]
+  - name: "deny-host-network"
+    kind: "K8sPSPHostNetworking"
+    severity: "HIGH"
+    enforcement: "deny"
+    description: "Pods must not use host networking"
+    match_kinds: ["Pod", "Deployment"]
+  - name: "require-resource-limits"
+    kind: "K8sRequiredResources"
+    severity: "MEDIUM"
+    enforcement: "deny"
+    description: "Containers must specify resource limits"
+    match_kinds: ["Pod", "Deployment", "StatefulSet"]
+  - name: "deny-latest-tag"
+    kind: "K8sDisallowedTags"
+    severity: "MEDIUM"
+    enforcement: "deny"
+    description: "Container images must not use the latest tag"
+    match_kinds: ["Pod", "Deployment", "StatefulSet", "DaemonSet"]
+  - name: "require-readonly-rootfs"
+    kind: "K8sPSPReadOnlyRootFilesystem"
+    severity: "MEDIUM"
+    enforcement: "warn"
+    description: "Containers should use read-only root filesystem"
+    match_kinds: ["Pod", "Deployment"]
+  - name: "deny-host-pid"
+    kind: "K8sPSPHostPID"
+    severity: "HIGH"
+    enforcement: "deny"
+    description: "Pods must not share host PID namespace"
+    match_kinds: ["Pod", "Deployment"]
+  - name: "require-non-root"
+    kind: "K8sPSPRunAsNonRoot"
+    severity: "HIGH"
+    enforcement: "deny"
+    description: "Containers must run as non-root user"
+    match_kinds: ["Pod", "Deployment", "StatefulSet"]
+  - name: "deny-capability-escalation"
+    kind: "K8sPSPAllowPrivilegeEscalation"
+    severity: "HIGH"
+    enforcement: "deny"
+    description: "Containers must not allow privilege escalation"
+    match_kinds: ["Pod", "Deployment", "StatefulSet", "DaemonSet"]
+
+falco_rules:
+  - name: "Terminal shell in container"
+    severity: "WARNING"
+    condition: "container AND shell_spawned"
+    output: "Shell spawned in container (user=%user.name container=%container.name)"
+  - name: "Sensitive file access"
+    severity: "CRITICAL"
+    condition: "sensitive_file_read AND container"
+    output: "Sensitive file read in container (file=%fd.name container=%container.name)"
+  - name: "Unexpected network connection"
+    severity: "WARNING"
+    condition: "outbound AND container AND unexpected_port"
+    output: "Unexpected outbound connection (port=%fd.sport container=%container.name)"
+  - name: "Package manager execution"
+    severity: "WARNING"
+    condition: "container AND package_manager_process"
+    output: "Package manager executed in container (cmd=%proc.cmdline container=%container.name)"
+
+pod_security_standards:
+  levels:
+    - name: "privileged"
+      description: "Unrestricted policy — for system-level workloads only"
+    - name: "baseline"
+      description: "Minimally restrictive — prevents known privilege escalations"
+      checks:
+        - "no_privileged_containers"
+        - "no_host_network"
+        - "no_host_pid"
+        - "no_host_ipc"
+        - "restricted_capabilities"
+    - name: "restricted"
+      description: "Heavily restricted — hardened against known attack vectors"
+      checks:
+        - "no_privileged_containers"
+        - "no_host_network"
+        - "no_host_pid"
+        - "no_host_ipc"
+        - "restricted_capabilities"
+        - "run_as_non_root"
+        - "read_only_root_fs"
+        - "no_privilege_escalation"
+        - "seccomp_profile"
+
+network_policies:
+  - name: "deny-all-ingress"
+    description: "Default deny all ingress traffic"
+    policy_types: ["Ingress"]
+    pod_selector: {}
+  - name: "deny-all-egress"
+    description: "Default deny all egress traffic"
+    policy_types: ["Egress"]
+    pod_selector: {}
+  - name: "allow-dns-egress"
+    description: "Allow DNS resolution"
+    policy_types: ["Egress"]
+    egress_port: 53
